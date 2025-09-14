@@ -1,215 +1,175 @@
-# 🍽️ SitDown - Restaurant Discovery & Social Chat App
+# 🍽️ SitDown – Restaurant Discovery (Flutter Edition)
 
-A modern React Native app that combines restaurant discovery with an Instagram-style universal chat system, built with Expo and Firebase.
+A modern **Flutter** app that focuses on restaurant discovery with a polished navy & gold design, 2-up grid, search & filters, map with pins, and lightweight social features (events & reviews) — **no backend required**.
+
+---
 
 ## ✨ Features
 
 ### 🏪 Restaurant Discovery
-- **Smart Search** - Find restaurants by cuisine, location, and preferences
-- **Random Picker** - Let fate decide your next meal
-- **Detailed Info** - Photos, ratings, menus, and real-time availability
-- **Distance Tracking** - See how far restaurants are from you
 
-### 💬 Universal Chat System
-- **Instagram-Style Interface** - Modern, intuitive chat experience
-- **Multi-Device Support** - Chat from any device with unique IDs
-- **Group & Direct Chats** - Restaurant groups and friend conversations
-- **Real-Time Messaging** - Instant message delivery with Firebase
-- **Rich Features** - Reactions, replies, typing indicators, message status
+* **Smart Search** – Find restaurants by name, cuisine, or address
+* **Cuisine Filters** – Quick chips (Vegetarian, Sushi, Indian, etc.)
+* **Random Picker** – Let fate decide your next meal
+* **Detailed Info** – Hero image, tags, price/rating/distance pills, open hours
+* **Map View** – Toggle to a map (OpenStreetMap via `flutter_map`) with gold pins
+* **Offline Seed Data** – Ships with `assets/restaurants_sf_full.json` (SF sample data)
 
-### 👥 Social Features
-- **Friend Connections** - Connect with other food lovers
-- **Restaurant Groups** - Join communities for specific venues
-- **Activity Feed** - See what friends are up to
-- **Meetup Planning** - Organize group dining experiences
+### 🗓️ Social (Local)
 
-### 🔐 User Management
-- **Device-Based Accounts** - Simple setup without complex registration
-- **Display Names** - Customize your chat identity
-- **Profile Pictures** - Express yourself with avatars
-- **Online Status** - See who's active in real-time
+* **Create Events** – Log meetups per restaurant (saved to `events.json`)
+* **Reviews** – Post 1–5★ reviews with text (saved to `reviews.json`)
+* **Accounts (Local)** – Sign Up/Sign In; saved to `accounts.json` (no Firebase)
+
+> Images load from each restaurant’s `imageUrl` with graceful fallbacks (no UI overflows if a URL fails).
+
+---
+
+## 🔁 Differences from the React Native Edition
+
+| Area        | Flutter Edition (this repo)                                                             | React Native edition                          |
+| ----------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Framework   | **Flutter** (Dart, Material 3)                                                          | **React Native** (JavaScript/TypeScript)      |
+| Data Source | **Local JSON** seed (`assets/restaurants_sf_full.json`); **no geolocation** or Overpass | May include location & different data flow    |
+| Persistence | On-device JSON (`accounts.json`, `events.json`, `reviews.json`) via `path_provider`     | RN storage/Firebase in RN edition             |
+| Map         | `flutter_map` + OpenStreetMap tiles                                                     | RN map libraries                              |
+| UI          | Navy canvas, gold accents, ivory text                                                   | RN implementation                             |
+| Discover    | **2-per-row grid** + search + chips + map toggle                                        | RN layout differs                             |
+| Chat        | **Not included** (focus on discovery, events, reviews)                                  | RN edition includes universal chat (Firebase) |
+
+---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js (v16 or higher)
-- npm or yarn
-- Expo CLI (`npm install -g @expo/cli`)
-- Expo Go app on your mobile device
 
-### Installation
+* **Flutter** (stable **≥ 3.22**), **Dart ≥ 3.3**
+* **Xcode** (with iOS Simulator)
+* **CocoaPods**: `brew install cocoapods`
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/sitdown-app.git
-   cd sitdown-app
-   ```
+### Installation & Run (iOS Simulator)
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+```bash
+# 1) Clone
+git clone https://github.com/tkrithik/sitdown-app
+cd sitdown-flutter
 
-3. **Start the development server**
-   ```bash
-   npm start
-   ```
+# 2) Get packages
+flutter pub get
 
-4. **Run on your device**
-   - Scan the QR code with Expo Go (Android)
-   - Use Camera app to scan QR code (iOS)
-   - Press 'i' for iOS simulator
-   - Press 'a' for Android emulator
+# 3) Generate iOS config (writes ios/Flutter/Generated.xcconfig)
+flutter build ios --config-only
+
+# 4) Install CocoaPods
+cd ios
+pod install
+cd ..
+
+# 5) Run on simulator
+open -a Simulator
+flutter run -d "iPhone 16" -t lib/main.dart
+```
+
+> If `pod install` complains about podhelper/platform: run `flutter build ios --config-only` again, then `cd ios && pod install`.
+
+---
 
 ## 🏗️ Architecture
 
 ### Frontend
-- **React Native** with Expo
-- **TypeScript** for type safety
-- **React Navigation** for routing
-- **AsyncStorage** for local data persistence
 
-### Chat System
-- **Firebase Realtime Database** for real-time messaging
-- **EventEmitter** for local state management
-- **Multi-device architecture** with unique device IDs
-- **Universal interface** across all screens
+* **Flutter (Dart)** with **Material 3** and a custom **navy & gold** theme
+* **State Management**: `provider` (single `AppState` for auth, filters, events, reviews)
+* **Routing**: simple named routes (`/signin`, `/signup`, `/discover`)
 
-### State Management
-- **React Context** for authentication
-- **Local state** with React hooks
-- **Service layer** for business logic
-- **Event-driven updates** for real-time features
+### Data & Services
 
-## 📱 Screens & Navigation
+* **Static Restaurants**: `assets/restaurants_sf_full.json`
+* **Persistence**: `path_provider` → Documents directory
 
-### Main Tabs
-- **🏠 Home** - Restaurant discovery and search
-- **👥 Social** - Friends, groups, and social features
-- **🎲 Random Pick** - Random restaurant selection
-- **💬 Messages** - Universal chat interface
+  * `accounts.json`
+  * `events.json`
+  * `reviews.json`
+* **Images**: `imageUrl` per restaurant; fallbacks to safe placeholders
 
-### Chat System
-- **ChatListScreen** - Overview of all conversations
-- **MultiDeviceChatScreen** - Universal chat interface
-- **DisplayNameScreen** - Set your chat identity
+### Maps
 
-## 🔧 Configuration
-
-### Firebase Setup (Optional)
-The app works in local mode by default. To enable Firebase:
-
-1. Create a Firebase project
-2. Enable Realtime Database
-3. Add your config to `src/services/firebase.ts`
-4. Set `isFirebaseEnabled = true`
-
-### Environment Variables
-Create a `.env` file in the root directory:
-```env
-EXPO_PUBLIC_FIREBASE_API_KEY=your_api_key
-EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=your_domain
-EXPO_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
-EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your_bucket
-EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
-```
-
-## 🎨 UI/UX Features
-
-### Design System
-- **Modern Material Design** inspired interface
-- **Dark/Light theme** support
-- **Responsive layouts** for all screen sizes
-- **Smooth animations** and transitions
-
-### Chat Interface
-- **Message bubbles** with user avatars
-- **Typing indicators** in real-time
-- **Message reactions** with emoji support
-- **Reply threading** for conversations
-- **Online status** indicators
-- **Unread message** counters
-
-## 🧪 Testing
-
-### Manual Testing
-1. **Chat Functionality**
-   - Send messages in different rooms
-   - Test reactions and replies
-   - Verify typing indicators
-   - Check message status updates
-
-2. **Navigation**
-   - Test all tab navigation
-   - Verify chat room access
-   - Check authentication flow
-
-3. **Multi-Device**
-   - Test on different devices
-   - Verify device ID generation
-   - Check display name persistence
-
-## 📦 Building for Production
-
-### Expo Build
-```bash
-# Build for Android
-expo build:android
-
-# Build for iOS
-expo build:ios
-
-# Build for web
-expo build:web
-```
-
-### EAS Build (Recommended)
-```bash
-# Install EAS CLI
-npm install -g @expo/eas-cli
-
-# Configure EAS
-eas build:configure
-
-# Build for platforms
-eas build --platform android
-eas build --platform ios
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- **Expo** for the amazing development platform
-- **Firebase** for real-time backend services
-- **React Native** community for inspiration
-- **Instagram** for chat interface inspiration
-
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/yourusername/sitdown-app/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/sitdown-app/discussions)
-- **Email**: your.email@example.com
+* **`flutter_map` + `latlong2`** (OpenStreetMap tiles)
+* Gold pins; distance calculated from SF City Hall for display
 
 ---
 
-**Made with ❤️ for food lovers everywhere**
+## 📱 Screens & Navigation
 
-*Discover restaurants, connect with friends, and plan your next amazing meal with SitDown!*
+* **Sign Up** – Create a local account (ivory fields, **navy input text**)
+* **Sign In** – Local auth; persists to `accounts.json`
+* **Discover** – 2-per-row grid (navy & gold), search bar, cuisine chips, map toggle
+* **Restaurant Detail Sheet** – Hero image, open time, price/rating/distance pills, tags, create event & post review
 
+---
 
+## 🔧 Configuration
 
-TO DO:
-Check for any bugs after initial commit.
-Need to make chat functionality better, need to test with two real users and see how chat will work. Need to install that functionality.
+* **No Firebase / No API keys** required
+* Seed dataset: `assets/restaurants_sf_full.json`
+* Add/modify restaurants by editing that file, then **hot restart**
+
+---
+
+## 🎨 UI/UX Notes
+
+* Navy canvas `#0A0F2C`, Gold `#D4AF37`, Ivory `#FFFFF0`, Desaturated Gold `#B99A2E`
+* Inputs are **ivory filled with navy text**
+* Chips: navy bg + gold border (unselected), **gold fill** when selected
+* Buttons, borders, pins: gold; icons invert appropriately
+
+---
+
+## 🧪 Manual Testing
+
+* Search by name/cuisine/address
+* Toggle chips (Vegetarian, Sushi, Indian, …)
+* Randomize a pick and open details
+* Create an event → verify it appears and persists
+* Post a review → verify order (newest first)
+* Toggle **Map** and tap pins to open details
+
+---
+
+## 📦 Building for Production
+
+### iOS (Release)
+
+```bash
+# Prepare signing in Xcode (Runner target > Signing)
+flutter build ios --release
+```
+
+> Note: you’ll need a valid Apple developer team for device/TestFlight.
+
+### Android (optional)
+
+```bash
+flutter build apk --release
+```
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repo
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Commit: `git commit -m "Add amazing feature"`
+4. Push: `git push origin feature/amazing-feature`
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**. See `LICENSE` for details.
+
+---
+
+**Made with ❤️ for food lovers everywhere.**
+Discover restaurants, plan meetups, and leave reviews — all in a sleek Flutter experience.
